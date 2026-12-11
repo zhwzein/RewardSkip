@@ -1,0 +1,86 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace = 'com.andaraz.rewardskip'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "com.andaraz.rewardskip"
+        minSdk = 21
+        targetSdk = 36
+        versionCode = 200
+        versionName = "2.0.0"
+    }
+
+    signingConfigs {
+        debug {
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
+        }
+        release {
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
+            def ksPath = System.getenv("KEYSTORE_PATH")
+            if (ksPath != null && !ksPath.isEmpty() && file(ksPath).exists()) {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled = false
+            debuggable = true
+            signingConfig = signingConfigs.debug
+        }
+        release {
+            minifyEnabled = true
+            shrinkResources = false
+            debuggable = false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig = signingConfigs.release.storeFile != null
+                    ? signingConfigs.release
+                    : signingConfigs.debug
+        }
+    }
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    testOptions {
+        unitTests {
+            returnDefaultValues = true
+        }
+    }
+
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = false
+    }
+}
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    compileOnly 'de.robv.android.xposed:api:82'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'de.robv.android.xposed:api:82'
+}
